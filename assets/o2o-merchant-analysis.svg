@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="640" viewBox="0 0 920 640">
+  <rect width="920" height="640" fill="#f4f7fb"/>
+  <rect x="22" y="22" width="410" height="596" rx="32" fill="#fff" stroke="#dfe7f2"/>
+  <rect x="488" y="22" width="410" height="596" rx="32" fill="#fff" stroke="#dfe7f2"/>
+  <text x="88" y="68" font-family="Inter,Arial" font-size="24" font-weight="700" fill="#222">袋鼠管家 · 对比分析</text>
+  <text x="554" y="68" font-family="Inter,Arial" font-size="24" font-weight="700" fill="#222">袋鼠管家 · 优化建议</text>
+  <rect x="108" y="92" width="244" height="54" rx="12" fill="#0f1115"/>
+  <text x="138" y="126" font-family="Inter,Arial" font-size="18" fill="#fff">与竞对门店 PK</text>
+  <text x="58" y="190" font-family="Inter,Arial" font-size="18" fill="#333">将您的门店与对比门店进行分析：</text>
+  <rect x="62" y="224" width="160" height="92" rx="16" fill="#eaf6ff"/>
+  <rect x="238" y="224" width="160" height="92" rx="16" fill="#fff0f1"/>
+  <text x="84" y="258" font-family="Inter,Arial" font-size="17" font-weight="700" fill="#1f2a37">您的门店</text>
+  <text x="266" y="258" font-family="Inter,Arial" font-size="17" font-weight="700" fill="#1f2a37">对比门店</text>
+  <text x="92" y="288" font-family="Inter,Arial" font-size="18" fill="#111">BanBan Chicken</text>
+  <text x="276" y="288" font-family="Inter,Arial" font-size="18" fill="#111">Nearby Store</text>
+  <text x="58" y="364" font-family="Inter,Arial" font-size="20" font-weight="700" fill="#111">经营表现</text>
+  <g font-family="Inter,Arial" font-size="18" fill="#111">
+    <text x="82" y="420">621</text><text x="210" y="420">有效订单</text>
+    <text x="82" y="470">37.85</text><text x="210" y="470">实付客单价</text>
+  </g>
+  <text x="58" y="536" font-family="Inter,Arial" font-size="20" font-weight="700" fill="#111">流量表现</text>
+  <g font-family="Inter,Arial" font-size="18" fill="#111">
+    <text x="82" y="586">26716</text><text x="210" y="586">曝光人数</text>
+  </g>
+  <g>
+    <text x="526" y="146" font-family="Inter,Arial" font-size="20" font-weight="700" fill="#111">比顾客</text>
+    <rect x="550" y="174" width="95" height="64" rx="12" fill="#fff8f0"/>
+    <rect x="670" y="174" width="95" height="64" rx="12" fill="#fff8f0"/>
+    <rect x="790" y="174" width="75" height="64" rx="12" fill="#fff8f0"/>
+    <text x="575" y="214" font-family="Inter,Arial" font-size="18" fill="#111">评分</text>
+    <text x="695" y="214" font-family="Inter,Arial" font-size="18" fill="#111">复购率</text>
+    <text x="802" y="214" font-family="Inter,Arial" font-size="18" fill="#111">客群</text>
+    <text x="526" y="300" font-family="Inter,Arial" font-size="20" font-weight="700" fill="#111">优势总结</text>
+    <text x="526" y="338" font-family="Inter,Arial" font-size="18" fill="#333">评分和店铺分表现优异，继续保持高质量服务。</text>
+    <text x="526" y="388" font-family="Inter,Arial" font-size="20" font-weight="700" fill="#111">待提升项</text>
+    <text x="526" y="426" font-family="Inter,Arial" font-size="18" fill="#333">下单转化率明显落后，影响订单量增长潜力。</text>
+    <text x="526" y="488" font-family="Inter,Arial" font-size="20" font-weight="700" fill="#111">优化建议</text>
+    <text x="526" y="528" font-family="Inter,Arial" font-size="17" fill="#333">1. 设置引流品和福利品，置顶菜单栏。</text>
+    <text x="526" y="566" font-family="Inter,Arial" font-size="17" fill="#333">2. 优化菜单布局，将高加购率商品置顶。</text>
+  </g>
+</svg>

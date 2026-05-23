@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BR Food AI BD (Nina) Impact Summary & Evolution Report</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; }
+    :root {
+      --bg: #fffdf8;
+      --surface: #ffffff;
+      --surface-soft: #fff8e7;
+      --surface-warm: #fff2c2;
+      --ink: #191714;
+      --muted: #6f6a60;
+      --faint: #a59d90;
+      --line: #eadfcb;
+      --line-strong: #d9c6a3;
+      --yellow: #ffcc00;
+      --yellow-2: #f6b700;
+      --orange: #ea7a11;
+      --orange-dark: #9a4a07;
+      --blue: #2563eb;
+      --green: #0f9f6e;
+      --red: #d64545;
+      --shadow-xs: 0 1px 2px rgba(117, 82, 19, .05);
+      --shadow-sm: 0 4px 14px rgba(117, 82, 19, .08);
+      --shadow-md: 0 12px 30px rgba(117, 82, 19, .12);
+      --shadow-hover: 0 18px 44px rgba(117, 82, 19, .16);
+      --ease-out: cubic-bezier(.2, .72, .2, 1);
+      --sidebar: 292px;
+      --header: 64px;
+      --radius: 8px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.62;
+      font-size: 15px;
+    }
+    button, input { font: inherit; }
+    a { color: inherit; }
+    p { color: var(--muted); }
+    strong { color: var(--ink); font-weight: 700; }
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: var(--header);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 24px;
+      background: #17130b;
+      color: white;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,204,0,.9), transparent);
+      opacity: .72;
+      pointer-events: none;
+    }
+    .menu-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 8px;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .menu-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,204,0,.7);
+      background: rgba(255,255,255,.08);
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--yellow);
+      color: #1d1600;
+      font-weight: 800;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.12);
+      flex: 0 0 auto;
+      transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out);
+    }
+    .brand-mark:hover {
+      transform: rotate(-4deg) scale(1.06);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.12), 0 0 0 5px rgba(255,204,0,.14);
+    }
+    .top-title {
+      min-width: 0;
+      font-size: 17px;
+      font-weight: 750;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-meta {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: rgba(255,255,255,.74);
+      font-size: 13px;
+    }
+    .language-toggle {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      min-width: 78px;
+      height: 34px;
+      padding: 3px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.72);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 820;
+      line-height: 1;
+      overflow: hidden;
+      transition: transform .18s var(--ease-out), border-color .18s ease, background .18s ease;
+    }
+    .language-toggle::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      border-radius: 999px;
+      background: var(--yellow);
+      box-shadow: 0 2px 10px rgba(255,204,0,.28);
+      transition: transform .2s var(--ease-out);
+    }
+    .language-toggle[data-active="en"]::before { transform: translateX(100%); }
+    .language-toggle span {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      min-width: 32px;
+      height: 100%;
+      transition: color .18s ease;
+    }
+    .language-toggle[data-active="zh"] span:first-child,
+    .language-toggle[data-active="en"] span:last-child { color: #1d1600; }
+    .language-toggle:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,204,0,.76);
+      background: rgba(255,255,255,.14);
+    }
+    .progress-track {
+      width: 112px;
+      height: 6px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255,255,255,.18);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--yellow);
+      transition: width .12s linear;
+    }
+    .side {
+      position: fixed;
+      top: var(--header);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar);
+      z-index: 40;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 18px 0 28px;
+      transform: translateX(0);
+      transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out);
+    }
+    .side-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 20px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .side-tools strong {
+      font-size: 13px;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+    .side-collapse-btn {
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--orange-dark);
+      font-size: 13px;
+      font-weight: 760;
+      cursor: pointer;
+      transition: transform .16s var(--ease-out), border-color .18s ease, background .18s ease;
+    }
+    .side-collapse-btn:hover {
+      transform: translateY(-1px);
+      border-color: #e8bd25;
+      background: #fff4bf;
+    }
+    .side-label {
+      padding: 12px 20px 6px;
+      color: var(--faint);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .side a {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 9px 20px;
+      border-left: 3px solid transparent;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 620;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s var(--ease-out);
+    }
+    .side a:hover,
+    .side a.active {
+      background: var(--surface-soft);
+      color: var(--orange-dark);
+      border-left-color: var(--yellow-2);
+    }
+    .side a:hover { transform: translateX(3px); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: var(--surface-soft);
+      color: var(--orange-dark);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .main {
+      margin-left: var(--sidebar);
+      width: calc(100% - var(--sidebar));
+      padding: calc(var(--header) + 32px) clamp(28px, 3vw, 72px) 80px;
+      max-width: none;
+      transition: margin-left .2s var(--ease-out), width .2s var(--ease-out), padding-inline .2s var(--ease-out);
+    }
+    body.sidebar-collapsed .side {
+      transform: translateX(-100%);
+    }
+    body.sidebar-collapsed .main {
+      margin-left: 0;
+      width: 100%;
+      max-width: none;
+      padding-inline: clamp(32px, 4vw, 96px);
+    }
+    .lang-view[hidden] {
+      display: none !important;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #f2d779;
+      background:
+        linear-gradient(90deg, rgba(255,204,0,.22), rgba(255,255,255,.68)),
+        repeating-linear-gradient(135deg, rgba(234,122,17,.07) 0 1px, transparent 1px 14px),
+        #fff;
+      padding: 34px 38px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: calc(var(--header) + 24px);
+    }
+    .doc-guide {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      border: 1px solid #f0d37a;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #fff6cf, #fffdf8);
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: calc(var(--header) + 24px);
+    }
+    .doc-guide p {
+      margin-top: 3px;
+      font-size: 13px;
+    }
+    .doc-guide a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: #17130b;
+      color: #fff7cc;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .doc-guide a:hover {
+      transform: translateY(-2px);
+      background: #2a2100;
+      box-shadow: var(--shadow-md);
+    }
+    .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .doc-actions a.secondary {
+      border: 1px solid #d5b445;
+      background: #fffdf5;
+      color: #6d3b00;
+    }
+    .doc-actions a.secondary:hover {
+      background: #fff4bf;
+      color: #332000;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -50% 45%;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255,204,0,.28), transparent 68%);
+      pointer-events: none;
+      animation: heroGlow 7s ease-in-out infinite alternate;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #17130b;
+      color: #fff7cc;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .04em;
+    }
+    h1 {
+      max-width: min(100%, 1240px);
+      margin-top: 14px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+    .hero-sub {
+      max-width: min(100%, 1480px);
+      margin-top: 14px;
+      color: #4a4030;
+      font-size: clamp(15px, .92vw, 17px);
+    }
+    .hero-grid,
+    .kpi-grid,
+    .card-grid,
+    .pillar-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .hero-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 24px;
+    }
+    .metric {
+      min-height: 104px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.82);
+      box-shadow: var(--shadow-xs);
+      transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out), border-color .22s ease, background .22s ease;
+    }
+    .metric:hover {
+      transform: translateY(-5px);
+      border-color: #e8bd25;
+      background: #fffef9;
+      box-shadow: var(--shadow-hover);
+    }
+    .metric:hover .metric-value { color: #7c3600; }
+    .metric-value {
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: 850;
+      color: var(--orange-dark);
+    }
+    .metric-label {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .metric.impact-up {
+      border-color: #b8e2c8;
+      background: linear-gradient(180deg, #f4fff8, #fff);
+    }
+    .metric.impact-up .metric-value { color: #08764a; }
+    .metric.impact-rate {
+      border-color: #f1cf72;
+      background: linear-gradient(180deg, #fff8d9, #fff);
+    }
+    .metric.impact-rate .metric-value { color: #9a5300; }
+    .metric.impact-down {
+      border-color: #b7d6f5;
+      background: linear-gradient(180deg, #f2f8ff, #fff);
+    }
+    .metric.impact-down .metric-value { color: #1667ad; }
+    .metric.impact-total {
+      border-color: #d7c4ef;
+      background: linear-gradient(180deg, #faf6ff, #fff);
+    }
+    .metric.impact-total .metric-value { color: #7447a6; }
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .phase-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 138px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.86);
+      box-shadow: var(--shadow-xs);
+    }
+    .phase-card::before {
+      content: attr(data-phase);
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 10px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: #17130b;
+      color: #fff7cc;
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .phase-card h3 {
+      margin: 0 0 8px;
+      padding: 0;
+      border: 0;
+      color: var(--ink);
+      font-size: 17px;
+    }
+    .phase-card p { font-size: 14px; }
+    .section {
+      margin-top: clamp(48px, 4.6vw, 72px);
+      scroll-margin-top: calc(var(--header) + 24px);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #f0dca6;
+      margin-bottom: 24px;
+    }
+    .section > p:first-of-type {
+      max-width: 1280px;
+      margin-bottom: 22px;
+    }
+    .section > p:first-of-type + .card-grid,
+    .section > p:first-of-type + .benchmark-layout {
+      margin-top: 24px;
+    }
+    .num {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--yellow);
+      color: #201800;
+      font-weight: 850;
+      flex: 0 0 auto;
+    }
+    h2 {
+      font-size: 24px;
+      line-height: 1.22;
+      letter-spacing: 0;
+    }
+    h3 {
+      margin: 26px 0 12px;
+      padding-left: 12px;
+      border-left: 4px solid var(--yellow-2);
+      color: var(--orange-dark);
+      font-size: 18px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+    .note,
+    .warn,
+    .quote {
+      margin: 16px 0;
+      padding: 16px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+    .note { border-left: 4px solid var(--yellow); background: #fffaf0; }
+    .warn { border-left: 4px solid var(--red); background: #fff7f3; }
+    .quote { border-left: 4px solid var(--blue); background: #f8fbff; }
+    .card,
+    .accordion,
+    .agent-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+    .note,
+    .warn,
+    .quote,
+    .card,
+    .accordion,
+    .agent-card,
+    .phase-card,
+    .entry-panel,
+    .pillar,
+    .time-card,
+    .layer,
+    .table-wrap,
+    figure {
+      transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out), border-color .22s ease, background .22s ease;
+    }
+    .note:hover,
+    .quote:hover,
+    .card:hover,
+    .agent-card:hover,
+    .phase-card:hover,
+    .entry-panel:hover,
+    .pillar:hover,
+    .time-card:hover,
+    .layer:hover,
+    .table-wrap:hover {
+      transform: translateY(-4px);
+      border-color: #e8bd25;
+      box-shadow: var(--shadow-hover);
+    }
+    .warn:hover {
+      transform: translateY(-4px);
+      border-color: #e18c70;
+      box-shadow: var(--shadow-hover);
+    }
+    .phase-card:hover {
+      border-color: #e8bd25;
+      background: #fffef9;
+      box-shadow: var(--shadow-hover);
+    }
+    .phase-card:hover::before {
+      background: var(--yellow);
+      color: #211900;
+    }
+    .card { padding: 18px; }
+    .card-title {
+      margin-bottom: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .card-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+    }
+    .card-grid > .card {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .pillar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .advantage-grid .pillar { min-height: 188px; }
+    .pillar {
+      min-height: 210px;
+      position: relative;
+      padding: 18px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+    .pillar::after,
+    .agent-card::after,
+    .card::after,
+    .time-card::after,
+    .entry-panel::after,
+    .entry-detail::after,
+    .priority-column::after,
+    .layer::after,
+    .layer-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(255,204,0,.18), transparent 48%);
+      opacity: 0;
+      transition: opacity .2s ease;
+      pointer-events: none;
+    }
+    .pillar,
+    .agent-card,
+    .card,
+    .time-card,
+    .entry-panel,
+    .entry-detail,
+    .priority-column,
+    .layer,
+    .layer-tile { position: relative; overflow: hidden; }
+    .pillar:hover::after,
+    .agent-card:hover::after,
+    .card:hover::after,
+    .time-card:hover::after,
+    .entry-panel:hover::after,
+    .entry-detail:hover::after,
+    .priority-column:hover::after,
+    .layer:hover::after,
+    .layer-tile:hover::after { opacity: 1; }
+    .pillar:hover b {
+      transform: scale(1.08);
+      background: var(--yellow);
+    }
+    .pillar b {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: var(--surface-warm);
+      color: var(--orange-dark);
+      transition: transform .22s ease, background .22s ease;
+    }
+    .pillar h4 { font-size: 15px; line-height: 1.35; }
+    .pillar p { margin-top: 8px; font-size: 13px; }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+      scrollbar-color: transparent transparent;
+      scrollbar-width: thin;
+    }
+    .table-wrap:hover,
+    .table-wrap:focus-within {
+      scrollbar-color: rgba(234,122,17,.32) transparent;
+    }
+    .table-wrap::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .table-wrap::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: transparent;
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: padding-box;
+    }
+    .table-wrap:hover::-webkit-scrollbar-thumb,
+    .table-wrap:focus-within::-webkit-scrollbar-thumb {
+      background-color: rgba(234,122,17,.32);
+    }
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      text-align: left;
+      padding: 12px 14px;
+      background: #fff3c4;
+      color: #3b2c00;
+      border-bottom: 1px solid var(--line-strong);
+      white-space: nowrap;
+    }
+    td {
+      vertical-align: top;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: #fffdf5; }
+    tbody tr {
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    tbody tr:hover {
+      transform: translateX(2px);
+      box-shadow: inset 3px 0 0 var(--yellow);
+    }
+    .tabs, .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .tab-btn,
+    .filter-btn {
+      min-height: 38px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 720;
+      cursor: pointer;
+      transition: transform .16s ease, background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+    }
+    .tab-btn:hover,
+    .filter-btn:hover,
+    .tab-btn.active,
+    .filter-btn.active {
+      border-color: #e0b100;
+      background: var(--yellow);
+      color: #211900;
+      box-shadow: 0 6px 16px rgba(117, 82, 19, .12);
+    }
+    .tab-btn:active,
+    .filter-btn:active,
+    .journey-btn:active { transform: translateY(1px) scale(.99); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .benchmark-layout {
+      display: grid;
+      grid-template-columns: minmax(560px, .95fr) minmax(460px, 1.05fr);
+      gap: clamp(18px, 2vw, 28px);
+      align-items: start;
+      margin: 18px 0 26px;
+    }
+    .benchmark-layout .table-wrap { margin: 0; }
+    .benchmark-layout table {
+      width: 100%;
+      min-width: 100% !important;
+      max-width: 100%;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+    .benchmark-layout th,
+    .benchmark-layout td {
+      padding: 10px 12px;
+      white-space: normal;
+    }
+    .benchmark-layout th:nth-child(1) { width: 20%; }
+    .benchmark-layout th:nth-child(2) { width: 18%; }
+    .benchmark-layout th:nth-child(3) { width: 24%; }
+    .benchmark-layout th:nth-child(4) { width: 38%; }
+    .benchmark-rail {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
+      overflow-x: auto;
+      padding: 0 0 12px;
+      scroll-snap-type: x mandatory;
+      scrollbar-color: rgba(234,122,17,.32) transparent;
+    }
+    .benchmark-rail figure {
+      flex: 0 0 clamp(340px, 36vw, 520px);
+      scroll-snap-align: start;
+    }
+    .benchmark-rail figure:hover img,
+    .case-shot:hover img,
+    .architecture-figure:hover img {
+      transform: scale(1.012);
+      filter: saturate(1.04) contrast(1.02);
+    }
+    .benchmark-rail img {
+      width: 100%;
+      height: auto;
+      max-height: clamp(220px, 22vw, 330px);
+      object-fit: contain;
+      transition: transform .28s ease, filter .28s ease;
+    }
+    .benchmark-rail figcaption {
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .case-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: clamp(14px, 1.4vw, 24px);
+    }
+    .case-grid .phone-case {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .phone-frame {
+      position: relative;
+      width: min(100%, 292px);
+      aspect-ratio: 9 / 18.5;
+      margin: 0 auto;
+      padding: 22px 10px 18px;
+      border: 1px solid #050505;
+      border-radius: 34px;
+      background: #151515;
+      box-shadow: 0 18px 36px rgba(36, 25, 4, .18), inset 0 0 0 2px #2b2b2b;
+      transition: transform .24s var(--ease-out), box-shadow .24s var(--ease-out);
+    }
+    .phone-frame::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      width: 74px;
+      height: 14px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #050505;
+      z-index: 2;
+    }
+    .phone-screen {
+      height: 100%;
+      overflow: hidden;
+      border-radius: 24px;
+      background: #f7f1e8;
+    }
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      cursor: zoom-in;
+      transition: transform .28s var(--ease-out), filter .28s ease;
+    }
+    .case-grid figcaption { flex: 1; }
+    .case-shot {
+      display: grid;
+      place-items: start center;
+      padding: clamp(8px, 1vw, 14px);
+      border-bottom: 1px solid var(--line);
+      background: #fffdf8;
+    }
+    .case-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      object-position: top center;
+      cursor: zoom-in;
+      transition: transform .28s var(--ease-out), filter .28s ease;
+    }
+    .entry-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(280px, .68fr);
+      gap: clamp(22px, 3vw, 44px);
+      align-items: stretch;
+      margin: 20px 0;
+      padding: clamp(20px, 2.4vw, 34px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(90deg, #fffdf6, #f7fbff);
+      box-shadow: var(--shadow-xs);
+    }
+    .entry-panel:hover {
+      background: linear-gradient(90deg, #fff9db, #f5fbff);
+    }
+    .entry-panel:hover .phone-frame {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 44px rgba(36, 25, 4, .22), inset 0 0 0 2px #2b2b2b;
+    }
+    .entry-panel:hover .phone-screen img {
+      transform: scale(1.012);
+      filter: saturate(1.04) contrast(1.02);
+    }
+    .entry-copy {
+      display: grid;
+      align-content: center;
+      gap: 12px;
+    }
+    .entry-panel h3 {
+      margin-top: 0;
+    }
+    .entry-copy strong {
+      display: inline-block;
+      margin: 10px 0 4px;
+      color: var(--orange-dark);
+    }
+    .entry-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .entry-detail {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.72);
+      transition: transform .2s var(--ease-out), border-color .2s ease, background .2s ease, box-shadow .2s var(--ease-out);
+    }
+    .entry-detail:hover {
+      transform: translateY(-3px);
+      border-color: #e8bd25;
+      background: #fffef8;
+      box-shadow: var(--shadow-sm);
+    }
+    .entry-detail b {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .entry-detail span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .entry-phone {
+      justify-self: center;
+      max-width: 292px;
+    }
+    figure {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+    figure:hover {
+      transform: translateY(-5px);
+      border-color: #e8bd25;
+      box-shadow: var(--shadow-hover);
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+      background: #fff;
+      transition: transform .35s ease, filter .35s ease;
+    }
+    figure:hover img {
+      transform: scale(1.018);
+      filter: saturate(1.04) contrast(1.02);
+    }
+    figcaption {
+      padding: 9px 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .carousel-card {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 18px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+    .carousel-stage {
+      position: relative;
+      min-height: 500px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+    }
+    .carousel-slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      opacity: 0;
+      transform: translateX(22px) scale(.985);
+      transition: opacity .26s ease, transform .26s ease;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .carousel-slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .carousel-slide img {
+      max-width: 100%;
+      max-height: 470px;
+      object-fit: contain;
+      cursor: zoom-in;
+    }
+    .carousel-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+      min-width: 0;
+    }
+    .carousel-copy h4 {
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.35;
+    }
+    .carousel-copy p {
+      font-size: 13px;
+    }
+    .carousel-caption {
+      min-height: 44px;
+      color: var(--orange-dark);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .carousel-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--orange-dark);
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform .16s ease, background .18s ease, border-color .18s ease;
+    }
+    .carousel-btn:hover {
+      transform: translateY(-2px);
+      border-color: #e8bd25;
+      background: var(--surface-warm);
+    }
+    .carousel-dots {
+      display: flex;
+      gap: 7px;
+      margin-left: 4px;
+    }
+    .carousel-dot {
+      width: 9px;
+      height: 9px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--line-strong);
+      cursor: pointer;
+      transition: width .18s ease, background .18s ease;
+    }
+    .carousel-dot.active {
+      width: 22px;
+      background: var(--yellow-2);
+    }
+    .wide-figure { margin: 16px 0; }
+    .wide-figure img { max-height: 520px; object-fit: contain; }
+    .journey {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .journey-list {
+      display: grid;
+      gap: 8px;
+    }
+    .journey-btn {
+      min-height: 54px;
+      padding: 10px 12px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 720;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+    }
+    .journey-btn:hover {
+      transform: translateX(4px);
+      border-color: #e8bd25;
+      box-shadow: var(--shadow-sm);
+    }
+    .journey-btn.active {
+      color: #201800;
+      border-color: #e0b100;
+      background: var(--surface-warm);
+    }
+    .journey-panel { display: none; }
+    .journey-panel.active { display: block; }
+    .steps {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: var(--muted);
+    }
+    .step i {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 99px;
+      background: var(--yellow);
+      color: #2a2100;
+      font-style: normal;
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .priority-map {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .priority-column {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow-xs);
+      transition: transform .2s var(--ease-out), border-color .2s ease, box-shadow .2s var(--ease-out), background .2s ease;
+    }
+    .priority-column:hover {
+      transform: translateY(-2px);
+      border-color: #e8bd25;
+      box-shadow: var(--shadow-sm);
+    }
+    .priority-column h3 {
+      margin: 0 0 8px;
+      color: var(--orange-dark);
+      font-size: 14px;
+    }
+    .priority-column p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .priority-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .priority-chips span {
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface-warm);
+      color: #5e4f34;
+      font-size: 11px;
+      font-weight: 760;
+      transition: transform .18s var(--ease-out), border-color .18s ease, background .18s ease, color .18s ease;
+    }
+    .priority-column:hover .priority-chips span {
+      border-color: rgba(232,189,37,.68);
+      background: #fff7d4;
+    }
+    .priority-chips span:hover {
+      transform: translateY(-2px);
+      color: var(--orange-dark);
+    }
+    .layer-stack {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .layer {
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff, #fffdf8);
+      box-shadow: var(--shadow-xs);
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s var(--ease-out), border-color .2s ease, box-shadow .2s var(--ease-out), background .2s ease;
+    }
+    .layer::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--yellow);
+    }
+    .layer.p0::before { background: #d84a3a; }
+    .layer.p1::before { background: #d89b00; }
+    .layer.p2::before { background: #2f8f75; }
+    .layer:hover {
+      transform: translateY(-2px);
+      border-color: #e8bd25;
+      box-shadow: var(--shadow-sm);
+    }
+    .layer:hover .layer-name { color: #6f2f00; }
+    .layer-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--orange-dark);
+      font-size: 16px;
+      font-weight: 850;
+    }
+    .layer-title {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .layer-title::before {
+      content: "";
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--yellow);
+      box-shadow: 0 0 0 4px rgba(255,204,0,.18);
+    }
+    .priority-badge {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 11px;
+      font-weight: 850;
+      line-height: 1;
+    }
+    .priority-badge.p0 {
+      border-color: rgba(216,74,58,.28);
+      background: #fff0ed;
+      color: #b42318;
+    }
+    .priority-badge.p1 {
+      border-color: rgba(216,155,0,.3);
+      background: #fff8df;
+      color: #8a5b00;
+    }
+    .priority-badge.p2 {
+      border-color: rgba(47,143,117,.28);
+      background: #edf8f4;
+      color: #146854;
+    }
+    .layer-detail {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .layer-tile {
+      min-height: 126px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.76);
+      transition: transform .2s var(--ease-out), border-color .2s ease, background .2s ease, box-shadow .2s var(--ease-out);
+    }
+    .layer:hover .layer-tile {
+      background: #fffef9;
+    }
+    .layer-tile.problem {
+      border-color: #efd0c7;
+      background: linear-gradient(180deg, #fff8f5, #fff);
+    }
+    .layer-tile.solution {
+      border-color: #c7e3d4;
+      background: linear-gradient(180deg, #f4fff8, #fff);
+    }
+    .layer:hover .layer-tile.problem {
+      background: linear-gradient(180deg, #fff8f5, #fff);
+    }
+    .layer:hover .layer-tile.solution {
+      background: linear-gradient(180deg, #f4fff8, #fff);
+    }
+    .layer-tile.problem strong::before {
+      content: "问题";
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      padding: 0 7px;
+      margin-right: 7px;
+      border-radius: 999px;
+      background: #fff0ed;
+      color: #b42318;
+      font-size: 11px;
+      font-weight: 850;
+    }
+    .layer-tile.solution strong::before {
+      content: "解法";
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      padding: 0 7px;
+      margin-right: 7px;
+      border-radius: 999px;
+      background: #eaf8ef;
+      color: #0c6f48;
+      font-size: 11px;
+      font-weight: 850;
+    }
+    main[data-lang="en"] .layer-tile.problem strong::before { content: "Problem"; }
+    main[data-lang="en"] .layer-tile.solution strong::before { content: "Solution"; }
+    .layer-tile:hover {
+      transform: translateY(-3px);
+      border-color: #e8bd25;
+      box-shadow: var(--shadow-sm);
+    }
+    .layer-tile strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--orange-dark);
+      font-size: 13px;
+    }
+    .layer-tile p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .agent-card {
+      padding: 16px;
+      display: block;
+    }
+    .agent-card[hidden] { display: none; }
+    .agent-role {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--orange-dark);
+      font-weight: 850;
+    }
+    .agent-owner {
+      white-space: nowrap;
+      color: var(--faint);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .agent-card p { font-size: 13px; }
+    .agent-card:hover .agent-owner {
+      color: var(--orange-dark);
+    }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .timeline.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .house {
+      display: grid;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .house-roof,
+    .house-foundation {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(90deg, #fff3c4, #fffdf8);
+      box-shadow: var(--shadow-xs);
+    }
+    .house-roof h3,
+    .house-foundation h3 { margin-top: 0; }
+    .house-pillars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .architecture-figure img {
+      width: 100%;
+      max-height: min(58vh, 520px);
+      object-fit: contain;
+      transition: transform .28s ease, filter .28s ease;
+    }
+    .architecture-figure {
+      max-width: 1180px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .time-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--yellow);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+    .time-card h4 { font-size: 16px; }
+    .time-card:hover h4 { color: var(--orange-dark); }
+    .time-card ul,
+    .plain-list {
+      margin-top: 10px;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+    .time-card li,
+    .plain-list li { margin: 7px 0; }
+    .accordion { overflow: hidden; margin: 10px 0; }
+    .accordion summary {
+      cursor: pointer;
+      padding: 14px 16px;
+      color: var(--ink);
+      font-weight: 820;
+      background: var(--surface);
+    }
+    .accordion summary:hover { background: var(--surface-soft); }
+    .accordion[open] {
+      border-color: #e8bd25;
+      box-shadow: var(--shadow-sm);
+    }
+    .accordion-body {
+      padding: 0 16px 16px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      padding: 32px;
+      background: rgba(0,0,0,.84);
+      cursor: zoom-out;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox.show { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      background: white;
+      animation: zoomIn .18s ease-out;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .interactive-pop {
+      animation: softPop .48s var(--ease-out);
+    }
+    @keyframes heroGlow {
+      from { transform: translate3d(-24px, 0, 0) scale(.95); opacity: .55; }
+      to { transform: translate3d(24px, -10px, 0) scale(1.08); opacity: .9; }
+    }
+    @keyframes softPop {
+      0% { transform: translateY(-4px) scale(1); }
+      52% { transform: translateY(-6px) scale(1.008); }
+      100% { transform: translateY(-4px) scale(1); }
+    }
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .001ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.32);
+      z-index: 35;
+    }
+    @media (max-width: 1350px) {
+      .benchmark-layout { grid-template-columns: 1fr; }
+      .benchmark-rail figure { flex-basis: clamp(340px, 54vw, 560px); }
+      .priority-map { grid-template-columns: 1fr; }
+      .layer-stack { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1100px) {
+      .hero-grid, .pillar-grid, .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-grid, .phase-grid, .timeline, .timeline.two, .house-pillars { grid-template-columns: 1fr; }
+      .journey, .layer { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 880px) {
+      .topbar { gap: 10px; padding: 0 12px; }
+      .top-title { font-size: 15px; }
+      .top-meta { gap: 10px; }
+      .top-meta > #pct,
+      .top-meta > .progress-track { display: none; }
+      .language-toggle {
+        min-width: 72px;
+        height: 34px;
+      }
+      .side,
+      body.sidebar-collapsed .side { transform: translateX(-100%); }
+      .side.open { transform: translateX(0); box-shadow: var(--shadow-md); }
+      .overlay.show { display: block; }
+      .main,
+      body.sidebar-collapsed .main { margin-left: 0; width: 100%; max-width: none; padding: calc(var(--header) + 20px) 18px 56px; }
+      .hero { padding: 26px 20px; }
+      .doc-guide { grid-template-columns: 1fr; }
+      .doc-actions { justify-content: flex-start; }
+      .entry-panel { grid-template-columns: 1fr; }
+      .entry-detail-grid { grid-template-columns: 1fr; }
+      .layer-detail { grid-template-columns: 1fr; }
+      .carousel-card { grid-template-columns: 1fr; }
+      .carousel-stage { min-height: 340px; }
+      .carousel-slide img { max-height: 310px; }
+      .hero-grid, .figure-grid, .pillar-grid, .agent-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="打开目录">☰</button>
+    <div class="brand-mark">99</div>
+    <div class="top-title" id="topTitle">BR Food AI BD (Nina) Impact Summary & Evolution Report</div>
+    <div class="top-meta">
+      <span id="pct">0%</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="language-toggle" id="languageToggle" type="button" aria-label="切换到中文" aria-pressed="true" data-active="en">
+        <span>CN</span>
+        <span>EN</span>
+      </button>
+    </div>
+  </header>
+  <div class="overlay" id="overlay"></div>
+  <nav class="side lang-view" id="side" data-lang="zh" hidden>
+    <div class="side-tools">
+      <strong>目录导航</strong>
+      <button class="side-collapse-btn" id="sideCollapseBtn" type="button">收起</button>
+    </div>
+    <div class="side-label">Overview</div>
+    <a href="#hero"><span>00</span><span>智能“销售”时代</span><span class="badge">PRD</span></a>
+    <div class="side-label">Sections</div>
+    <a href="#sec1"><span>01</span><span>Why AI BD</span></a>
+    <a href="#sec2"><span>02</span><span>竞品与核心优势</span></a>
+    <a href="#sec3"><span>03</span><span>产品形态</span></a>
+    <a href="#sec4"><span>04</span><span>一阶段上线效果</span><span class="badge">重点</span></a>
+    <a href="#sec5"><span>05</span><span>理想Agent矩阵架构</span></a>
+    <a href="#sec6"><span>06</span><span>基建深水区</span></a>
+    <a href="#sec7"><span>07</span><span>Roadmap</span></a>
+  </nav>
+
+  <nav class="side lang-view" id="sideEn" data-lang="en">
+    <div class="side-tools">
+      <strong>Navigation</strong>
+      <button class="side-collapse-btn" id="sideCollapseBtnEn" type="button">Collapse</button>
+    </div>
+    <div class="side-label">Overview</div>
+    <a href="#en-hero"><span>00</span><span>Smart Sales Era</span><span class="badge">PRD</span></a>
+    <div class="side-label">Sections</div>
+    <a href="#en-sec1"><span>01</span><span>Why AI BD</span></a>
+    <a href="#en-sec2"><span>02</span><span>Benchmark & Advantages</span></a>
+    <a href="#en-sec3"><span>03</span><span>Product Form</span></a>
+    <a href="#en-sec4"><span>04</span><span>Phase 1 Impact</span><span class="badge">Key</span></a>
+    <a href="#en-sec5"><span>05</span><span>Target Agent Matrix</span></a>
+    <a href="#en-sec6"><span>06</span><span>Infrastructure Depth</span></a>
+    <a href="#en-sec7"><span>07</span><span>Roadmap</span></a>
+  </nav>
+
+  <main class="main lang-view" data-lang="zh" hidden>
+    <section class="doc-guide" id="doc-guide">
+      <div>
+        <strong>内容源与协作指引：开启智能“销售”时代</strong>
+        <p>围绕小九从“被动应答”进化为 AI 销售的产品定位，串联立项文档、上线效果与后续演进规划。</p>
+      </div>
+      <div class="doc-actions">
+        <a href="https://docs.google.com/document/d/1yKJ9PZuZOz4ZopD4nJ-uqmjImO0fN28eGKUXtSIAlaA/edit?tab=t.0" target="_blank" rel="noopener noreferrer">立项文档</a>
+        <a class="secondary" href="#sec4">查看线上效果</a>
+      </div>
+    </section>
+
+    <section class="hero" id="hero">
+      <span class="eyebrow">BR FOOD · AI BD · SMART SALES</span>
+      <h1>开启智能“销售”时代：小九从“被动应答”进化为 AI 销售</h1>
+      <p class="hero-sub">区别于过往客服 Chatbot，小九不再只是回答问题的机器人，而是 99 Food 面向长尾商家的 AI BD：用智能体能力承接销售推进、入驻闭环与后续经营增长。</p>
+      <div class="hero-grid">
+        <div class="metric"><div class="metric-value">100%</div><div class="metric-label">目标实现大盘 80% SME 中长尾商家自助 AI 服务覆盖</div></div>
+        <div class="metric"><div class="metric-value">150 → 300</div><div class="metric-label">核心 BD 人均管理商户数目标翻倍</div></div>
+        <div class="metric"><div class="metric-value">1 + N</div><div class="metric-label">中枢主控 Agent + 可扩充专业 Agent 矩阵</div></div>
+        <div class="metric"><div class="metric-value">0 → 1</div><div class="metric-label">对标 SIS Hunter：入驻 → RTBO → FO 全闭环</div></div>
+      </div>
+      <div class="phase-grid">
+        <div class="phase-card" data-phase="一期">
+          <h3>全面对标 SIS 的 Hunter 职能</h3>
+          <p>覆盖入驻、RTBO、首次上线 FO 的 0 到 1 闭环，把流失召回、资料补齐、签约推进和首单上线串成一条可追踪的智能销售链路。</p>
+        </div>
+        <div class="phase-card" data-phase="二期">
+          <h3>全面对标 SIS 的 Farmer 职能</h3>
+          <p>帮助商家完成经营诊断、活动配置与持续优化，为平台带来更高价值的单量贡献。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="note">
+      <strong>核心转变：</strong>把顶尖销售的转化话术、推进节奏和判断 AI 化、Agent 化、智能体化，用 7×24 小时在线的智能销售承接传统人力难以覆盖的流失流量。
+    </div>
+
+    <section class="section" id="sec1">
+      <div class="section-head"><div class="num">1</div><h2>业务背景 | Why AI BD?</h2></div>
+      <p>在巴西 34 万+ 长尾商家面前，人力覆盖存在天然的成本红线与带宽瓶颈。小九的机会点，是把 SIS 的高质量销售动作沉淀为可复制、可追踪、可持续迭代的 AI 销售能力。</p>
+      <div class="card-grid">
+        <div class="card"><div class="card-title">34 万+ 长尾商家</div><p>中长尾供给规模足够大，人工 BD 与传统电销难以用线性扩人方式完成实时覆盖。</p></div>
+        <div class="card"><div class="card-title">SIS 覆盖瓶颈</div><p>SME 商家入驻流失率高，传统电销难以在商家犹豫、卡点和沉默阶段即时推进。</p></div>
+        <div class="card"><div class="card-title">销售策略智能化</div><p>将顶尖销售的转化话术、催办节奏、异议处理和推进策略沉淀为 7×24 小时在线的智能销售。</p></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>维度</th><th>旧模式问题</th><th>小九演进方向</th></tr></thead>
+          <tbody>
+            <tr><td><strong>触达</strong></td><td>依赖人工外呼或手动跟进，错过商家实时意愿窗口。</td><td>WhatsApp 独立账号在线承接，多触点主动召回与持续推进。</td></tr>
+            <tr><td><strong>转化</strong></td><td>不同销售话术差异大，优秀经验难以稳定复制。</td><td>把高转化 SOP 智能化到 Agent 流程，让销售能力规模化。</td></tr>
+            <tr><td><strong>闭环</strong></td><td>入驻、RTBO、FO 分散在 WhatsApp 沟通与 CRM 后台录入等不同系统中，人工推进存在数量上限。</td><td>对标 SIS Hunter 职能，覆盖从注册到首单上线的 0 到 1 闭环。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="sec2">
+      <div class="section-head"><div class="num">2</div><h2>竞品现状与五大核心优势 | Benchmark & Advantages</h2></div>
+      <p>基于美团/饿了么、iFood、DoorDash、Salesforce、抖音抖店助手等竞品调研，产品建设需要吸收 O2O 数据直连、高频 IM 触达、商品 AIGC、通用 Agent 编排和智能投流等能力。</p>
+      <div class="benchmark-layout">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>类型</th><th>对标竞品</th><th>产品亮点</th><th>产品形态说明</th></tr></thead>
+            <tbody>
+              <tr><td>同外卖行业（国内）</td><td>MT/Elm</td><td>统一形象 / O2O 数据直通模型底座</td><td>面向海量中小餐饮商家，构建聚焦交易本质的全链路“AI 经营助手”，降低专业数字化运营门槛。</td></tr>
+              <tr><td>同外卖行业（海外）</td><td>iFood</td><td>打通用户高频 IM 渠道 WhatsApp</td><td>基于 WhatsApp 对话式“虚拟业务顾问”，提升长尾商家工具活跃度并促成业务转化。</td></tr>
+              <tr><td>外卖平台</td><td>DoorDash</td><td>商品 AIGC</td><td>增强在线菜单并简化商家操作，提升菜品管理效率和质量。</td></tr>
+              <tr><td>通用 CRM 标杆</td><td>Salesforce</td><td>通用 Agent 搭建流程</td><td>以 Data Cloud + Agentforce 驱动通用工作流 AI，实现跨系统复杂任务自动流转。</td></tr>
+              <tr><td>O2O 与本地生活</td><td>抖音抖店助手</td><td>AI 智能投流 / 商品 AIGC</td><td>嵌入门店获客工作流，提供 AI 智能创作工具与私信客服助手。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="benchmark-rail" aria-label="竞品参考图片横向滚动栏">
+          <figure><img src="assets/word/media/image3.png" alt="O2O竞品截图" onclick="openLightbox(this)"><figcaption>国内 O2O 商家经营助手参考</figcaption></figure>
+          <figure><img src="assets/kangaroo-manager.png" alt="袋鼠管家经营对比分析" onclick="openLightbox(this)"><figcaption>竞对 PK 与经营建议</figcaption></figure>
+          <figure><img src="assets/eleme-store-assistant.png" alt="饿了么店铺助手欢迎页" onclick="openLightbox(this)"><figcaption>店铺助手统一入口</figcaption></figure>
+          <figure><img src="assets/eleme-weekly-report.png" alt="饿了么店铺助手经营周报" onclick="openLightbox(this)"><figcaption>AI 经营周报与任务选项</figcaption></figure>
+          <figure><img src="assets/word/media/image16.png" alt="iFood Diana" onclick="openLightbox(this)"><figcaption>iFood Diana：WhatsApp 入驻引导</figcaption></figure>
+          <figure><img src="assets/word/media/image5.png" alt="DoorDash AI tools" onclick="openLightbox(this)"><figcaption>DoorDash：AI 商品与菜单工具</figcaption></figure>
+          <figure><img src="assets/word/media/image14.png" alt="Salesforce Agentforce" onclick="openLightbox(this)"><figcaption>Salesforce Agentforce：通用 Agent 能力参考</figcaption></figure>
+        </div>
+      </div>
+      <h3>五大核心优势</h3>
+      <div class="pillar-grid advantage-grid">
+        <div class="pillar"><b>1</b><h4>数据底座：大模型直连 O2O 数据</h4><p>穿透表层交互，直达交易逻辑，让模型越用越懂业务。</p></div>
+        <div class="pillar"><b>2</b><h4>全域无缝触达</h4><p>支持 WhatsApp、B 商家端、SOB 官网、语音通话等全渠道交互。</p></div>
+        <div class="pillar"><b>3</b><h4>统一心智：千人千面 1:1 销售</h4><p>沉淀专属形象和销售记忆，提供 VIP 级陪伴服务。</p></div>
+        <div class="pillar"><b>4</b><h4>场景闭环：全生命周期 Agent 矩阵</h4><p>覆盖从入驻到经营的全链路指导与代客操作。</p></div>
+        <div class="pillar"><b>5</b><h4>衍生赋能：AIGC 资产提效</h4><p>一键生成高清菜品图与营销文案，补足商家素材短板。</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="sec3">
+      <div class="section-head"><div class="num">3</div><h2>产品形态：AI 销售 | The Persona</h2></div>
+      <div class="note"><strong>Persona 定义：</strong>小九是 99 Food 面向商家的 AI BD，不只是问答助手，而是能够主动召回、解释规则、推进资料、辅助入驻和持续经营的销售型 Agent。</div>
+      <figure class="wide-figure"><img src="https://sc01.alicdn.com/kf/Scb6cfbe773b244ba898d5ba0d69337f55.png" alt="小九 AI BD 形象" onclick="openLightbox(this)"><figcaption>小九：99 Food 面向商家的 AI BD 形象</figcaption></figure>
+      <div class="card-grid">
+        <div class="card"><div class="card-title">多模态</div><p>听得懂葡语语音，看得清商家执照，能用自然语言和图片资料推进注册、签约和 RTBO 任务。</p></div>
+        <div class="card"><div class="card-title">全渠道</div><p>以 WhatsApp 独立账号运行为主，同时兼容 B 商家端、SOB 官网和语音通话等多触点实时接入。</p></div>
+        <div class="card"><div class="card-title">销售型推进</div><p>围绕 Hunter 任务链路主动识别卡点、处理异议、补齐资料并推动商家完成首单上线。</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="sec4">
+      <div class="section-head"><div class="num">4</div><h2>一阶段上线效果 | Phase 1 Actual Impact</h2></div>
+      <p>5.15 实战复盘已经验证：当小九从被动回答转向主动销售推进，入驻转化、耗时和流失召回都出现明显改善。</p>
+      <div class="hero-grid">
+        <div class="metric impact-up"><div class="metric-value">+22.98pp</div><div class="metric-label">WhatsApp 引导注册转化率提升</div></div>
+        <div class="metric impact-rate"><div class="metric-value">78.46%</div><div class="metric-label">WhatsApp 引导注册转化率达到</div></div>
+        <div class="metric impact-down"><div class="metric-value">-69.53%</div><div class="metric-label">商家主动入驻平均耗时缩短</div></div>
+        <div class="metric impact-total"><div class="metric-value">2202</div><div class="metric-label">累计成功召回流失商户数</div></div>
+      </div>
+      <div class="entry-panel">
+        <div class="entry-copy">
+          <h3>小9访问入口-WhatsApp</h3>
+          <p>小九通过 99Food Restaurantes Parceiros 官方 WhatsApp 账号承接商家入驻与咨询，访问号码为 <strong>+55 16 3523-0777</strong>。</p>
+          <p>商家可在 WhatsApp 中搜索该官方账号或通过后续投放链接直接进入会话，用于注册餐厅、咨询合作规则和获取 24 小时自动化服务。</p>
+          <div class="entry-detail-grid">
+            <div class="entry-detail"><b>入口位置</b><span>WhatsApp 搜索官方号或通过投放链接直达。</span></div>
+            <div class="entry-detail"><b>承接动作</b><span>注册餐厅、资料补齐、合作规则咨询。</span></div>
+            <div class="entry-detail"><b>服务方式</b><span>7×24 小时在线，持续推进入驻流程。</span></div>
+          </div>
+        </div>
+        <figure class="phone-case entry-phone">
+          <div class="phone-frame"><div class="phone-screen"><img src="assets/whatsapp-ai-bd-entry.jpg" alt="99Food WhatsApp 官方账号入口截图" onclick="openLightbox(this)"></div></div>
+          <figcaption>99Food Restaurantes Parceiros 官方号入口</figcaption>
+        </figure>
+      </div>
+      <h3>实战对话演示 | Case Study</h3>
+      <div class="figure-grid case-grid">
+        <figure class="phone-case"><div class="case-shot"><img src="https://sc01.alicdn.com/kf/S3a1ddd08613b4815a5b48ab09bbb93cbp.jpg" alt="主动召回对话案例" onclick="openLightbox(this)"></div><figcaption>Case 1：主动召回。针对材料未填完的沉默商户主动发起勾兑。</figcaption></figure>
+        <figure class="phone-case"><div class="case-shot"><img src="https://sc01.alicdn.com/kf/S88bb0d3bf70f4de8817aec5c6db038a7K.jpg" alt="入驻引导对话案例" onclick="openLightbox(this)"></div><figcaption>Case 2：入驻引导。实时交互引导商户更新店铺名、地址。</figcaption></figure>
+        <figure class="phone-case"><div class="case-shot"><img src="https://sc01.alicdn.com/kf/S811122446b454583a98da3e9b9a5b8379.jpg" alt="经营问答案例" onclick="openLightbox(this)"></div><figcaption>Case 3：经营问答。针对取消规则、营销工具等问题输出专业解答。</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section" id="sec5">
+      <div class="section-head"><div class="num">5</div><h2>理想Agent矩阵架构 | Target Agent Matrix</h2></div>
+      <p>这一部分直接以 AI BD 房子图讲清楚理想 Agent 矩阵架构：上层定义北极星指标，中层承接多渠道入口与 Agent 矩阵，底层由策略配置、工具调用、模型与商户主数据共同支撑。</p>
+      <figure class="wide-figure architecture-figure"><img src="assets/word/media/image6.png" alt="AI BD 房子图架构" onclick="openLightbox(this)"><figcaption>AI BD 房子图：表现层、应用调度层、策略配置层、数据与基座层的端到端建设方案</figcaption></figure>
+    </section>
+
+    <section class="section" id="sec6">
+      <div class="section-head"><div class="num">6</div><h2>面临的挑战：基建深水区 | Hardcore Infrastructure</h2></div>
+      <div class="warn"><strong>核心判断：</strong>小九的一阶段效果已经证明“AI 销售”方向可行，但规模化复制的瓶颈不在单个 Prompt，而在 Agent 工业化基建：日均 3 万～4 万真实对话、Golden Set 1,000 起步到 2,000+、10+ 子 Agent 并行迭代之后，知识、评测、Prompt、工具、发布、监控、权限和归因都必须从“人工协同”升级为“平台能力”。</div>
+      <div class="priority-map">
+        <div class="priority-column">
+          <h3>P0：先守住质量底线</h3>
+          <p>没有可复现、可评分、可回归的质量基线，就无法判断任何 Prompt / KB / Tool 变更是否真的变好。</p>
+          <div class="priority-chips"><span>评测平台</span><span>Prompt 管理</span><span>知识库运营</span><span>Trace 定位</span></div>
+        </div>
+        <div class="priority-column">
+          <h3>P1：支撑 1→10 复制</h3>
+          <p>当 Hunter 扩到 Farmer，多 Agent、跨渠道和多工具会一起放大复杂度，需要轻量 Harness 承接标准化接入。</p>
+          <div class="priority-chips"><span>Agent 生产流水线</span><span>工具中心</span><span>数据看板</span><span>SLA 监控</span></div>
+        </div>
+        <div class="priority-column">
+          <h3>P2：进入平台化治理</h3>
+          <p>规模继续扩大后，灰度、回滚、权限、审计和高风险动作治理决定 Agent 能否稳定进入生产系统。</p>
+          <div class="priority-chips"><span>灰度发布</span><span>一键回滚</span><span>RBAC 审计</span><span>高风险兜底</span></div>
+        </div>
+      </div>
+      <div class="layer-stack">
+        <div class="layer p0">
+          <div class="layer-name"><span class="layer-title">评测 Eval 工业化</span><span class="priority-badge p0">P0</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>规模压力</strong><p>当前 3 个 Agent 还是百级评测，正式上线后要承接千级 Case，Q3/Q4 扩到 10 个子 Agent 后会进入万级评测管理。</p></div>
+            <div class="layer-tile problem"><strong>核心缺口</strong><p>Case 复现、GT 标注、Trace 查询、AI 自动评分、Badcase 工单和回归测试仍未形成完整平台闭环。</p></div>
+            <div class="layer-tile solution"><strong>质量卡点</strong><p>建立 Golden Set 1,000 起步、目标 2,000+；Prompt / KB / MCP 任意变更自动触发回归，Pass Rate 不达标不得发布。</p></div>
+            <div class="layer-tile solution"><strong>运营闭环</strong><p>Badcase 从拉群表格升级为六态流转，P0 SLA ≤ 24h，超期自动告警，支持 PM/运营自助标注和校准。</p></div>
+          </div>
+        </div>
+        <div class="layer p0">
+          <div class="layer-name"><span class="layer-title">Prompt 管理与知识库治理</span><span class="priority-badge p0">P0</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>Prompt 黑盒</strong><p>各 Agent Prompt 散落在代码和文档里，产品侧看不到线上版本、版本差异、历史效果和回滚路径。</p></div>
+            <div class="layer-tile problem"><strong>KB 难运营</strong><p>知识仍依赖离线 CSV 和人工 SOP，更新容易全量覆盖；RAG 命中、索引状态和召回效果缺少可解释视图。</p></div>
+            <div class="layer-tile solution"><strong>实验联动</strong><p>Prompt 版本、KB 版本和评测数据集需要组合回放，支持 A/B 对比、版本 Diff、Production 保护和 Admin 审批。</p></div>
+            <div class="layer-tile solution"><strong>自完善机制</strong><p>从真实会话自动抽取 Q&A，经智能评分、人工审核后入库，形成知识缺口发现、补充、验证、发布的常态化 SOP。</p></div>
+          </div>
+        </div>
+        <div class="layer p1">
+          <div class="layer-name"><span class="layer-title">Agent Harness 与工具中心</span><span class="priority-badge p1">P1</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>接入失控</strong><p>少量 Agent 还能靠人工对齐，扩展到入驻、RTBO、广告、经营分析、新店成长后，注册、路由和资源绑定会迅速失控。</p></div>
+            <div class="layer-tile problem"><strong>工具不可复用</strong><p>CRM 查询/更新、WhatsApp 发送、预审、提醒、翻译、摘要等工具调用依赖研发理解业务，Schema 分散且复用不足。</p></div>
+            <div class="layer-tile solution"><strong>标准准入</strong><p>沉淀 Agent 注册中心、资源绑定、Golden Set ≥85%、Mock 测试、合规检查和上线 Checklist，避免研发拍脑袋上线。</p></div>
+            <div class="layer-tile solution"><strong>路由编排</strong><p>主控 Router、意图映射、Planner / Coordinator / Summarizer 能力需要配置化和可观测，支持 10+ Agent 并行治理。</p></div>
+          </div>
+        </div>
+        <div class="layer p1">
+          <div class="layer-name"><span class="layer-title">可观测、SLA 与成本守护</span><span class="priority-badge p1">P1</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>定位成本</strong><p>Langfuse 等三方工具研发可用，但 PM/QA/运营学习成本高；Prompt、RAG、Tool Call、耗时和 Agent 协作详情需要业务化视图。</p></div>
+            <div class="layer-tile problem"><strong>稳定风险</strong><p>多模型、多工具、多轮对话叠加后，P95 时延、失败率和 token 成本都会快速上升，直接影响商家转化体验。</p></div>
+            <div class="layer-tile solution"><strong>自动巡检</strong><p>建设功能巡检与体验巡检：基于历史会话和 Badcase SOP，自动定位功能性问题、体验问题并输出修复建议。</p></div>
+            <div class="layer-tile solution"><strong>SLA 看板</strong><p>沉淀响应延迟、成功率、Badcase 率、成本/会话、转人工率和工具失败率，支持超时降级、缓存复用和熔断。</p></div>
+          </div>
+        </div>
+        <div class="layer p1">
+          <div class="layer-name"><span class="layer-title">数据看板与业务归因</span><span class="priority-badge p1">P1</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>指标分散</strong><p>现有看板偏入驻场景，其他 Agent 的质量、转化、满意度和使用率仍依赖线下统计或研发导数。</p></div>
+            <div class="layer-tile problem"><strong>归因断点</strong><p>对话、商户 ID、CRM 阶段、RTBO 进度、FO 结果和后续订单表现未完全打通，难以证明某个策略真的带来增长。</p></div>
+            <div class="layer-tile solution"><strong>分层看板</strong><p>建立 P0 全局看板、P1 详细看板、PMO KPI Dashboard，覆盖 Pass Rate、Badcase 率、路由准确率、意图识别率。</p></div>
+            <div class="layer-tile solution"><strong>闭环资产</strong><p>把 Query → Action → Outcome 固化成数据资产，用于策略回放、商机评级、召回话术优化和下一轮 Agent 调参。</p></div>
+          </div>
+        </div>
+        <div class="layer p2">
+          <div class="layer-name"><span class="layer-title">发布治理、权限与高风险兜底</span><span class="priority-badge p2">P2</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>发布风险</strong><p>当前发布仍偏研发人工串行，无统一卡口、灰度、回滚和观察流程；全量上线后出问题影响面极大。</p></div>
+            <div class="layer-tile problem"><strong>环境权限</strong><p>Staging / Prod 隔离、SSO、RBAC 和操作审计需要补齐，覆盖 Prompt 修改、KB 编辑、Agent 配置和发布动作。</p></div>
+            <div class="layer-tile solution"><strong>灰度回滚</strong><p>标准化注册 → Staging 验收 → 评测 ≥85% → 审批 → 上线流程，支持 1%→10%→50%→100% 灰度与 5 分钟一键回滚。</p></div>
+            <div class="layer-tile solution"><strong>风险动作</strong><p>广告预算、营销活动、合同、财务、审核等高风险动作要有权限确认、转人工阈值配置和全渠道兜底。</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sec7">
+      <div class="section-head"><div class="num">7</div><h2>实施计划与节奏 | Roadmap</h2></div>
+      <div class="timeline two">
+        <div class="time-card"><h4>2026 H1 - 夯实基座</h4><p>Hunter 职能全量，基建 1.0 稳定投产，验证召回转化价值。</p><ul><li>入驻、签约、RTBO、FO 关键动作闭环。</li><li>线上 RAG、AI Judge、Prompt UI 等基建进入稳定运营。</li><li>围绕流失召回建立可持续数据复盘机制。</li></ul></div>
+        <div class="time-card"><h4>2026 H2 - 职能演进</h4><p>Farmer 职能深挖，实现无研发成本的子 Agent 快速孵化。</p><ul><li>从销售转化延伸到经营诊断、营销建议和代操作托管。</li><li>沉淀可复用 Agent Harness，降低新场景孵化成本。</li><li>让小九从 AI 销售进化为商家经营伙伴。</li></ul></div>
+      </div>
+      <p class="quote">演进主线：先用 Hunter 闭环证明 AI 销售的商业价值，再用工业化基建支撑 Farmer 场景的规模化扩展。</p>
+    </section>
+  </main>
+
+  <main class="main lang-view" data-lang="en">
+    <section class="doc-guide" id="en-doc-guide">
+      <div>
+        <strong>Source & collaboration guide: entering the intelligent "sales" era</strong>
+        <p>This report connects the project doc, launch results, and evolution plan around Nina's shift from passive response to AI sales.</p>
+      </div>
+      <div class="doc-actions">
+        <a href="https://docs.google.com/document/d/1yKJ9PZuZOz4ZopD4nJ-uqmjImO0fN28eGKUXtSIAlaA/edit?tab=t.0" target="_blank" rel="noopener noreferrer">Project Doc</a>
+        <a class="secondary" href="#en-sec4">View Launch</a>
+      </div>
+    </section>
+
+    <section class="hero" id="en-hero">
+      <span class="eyebrow">BR FOOD · AI BD · SMART SALES</span>
+      <h1>Entering the intelligent "sales" era: Nina evolves from passive response into AI sales</h1>
+      <p class="hero-sub">Unlike traditional customer-service chatbots, Nina is no longer only a question-answering robot. It is 99 Food's AI BD for long-tail merchants, using agentic capability to drive sales progress, onboarding closure, and future business growth.</p>
+      <div class="hero-grid">
+        <div class="metric"><div class="metric-value">100%</div><div class="metric-label">Target coverage for self-service AI support across 80% of SME long-tail merchants</div></div>
+        <div class="metric"><div class="metric-value">150 → 300</div><div class="metric-label">Target doubling of core BD merchant-management capacity</div></div>
+        <div class="metric"><div class="metric-value">1 + N</div><div class="metric-label">Central master agent plus an expandable matrix of specialist agents</div></div>
+        <div class="metric"><div class="metric-value">0 → 1</div><div class="metric-label">Benchmarking SIS Hunter: onboarding → RTBO → FO closed loop</div></div>
+      </div>
+      <div class="phase-grid">
+        <div class="phase-card" data-phase="Phase 1">
+          <h3>Fully benchmark the SIS Hunter role</h3>
+          <p>Cover onboarding, RTBO, and first FO launch, turning silent recovery, material completion, contract progress, and first-order activation into a traceable AI sales chain.</p>
+        </div>
+        <div class="phase-card" data-phase="Phase 2">
+          <h3>Fully benchmark the SIS Farmer role</h3>
+          <p>Help merchants complete business diagnosis, campaign setup, and continuous optimization, creating higher-value order contribution for the platform.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="note">
+      <strong>Core shift:</strong> AI-ize, agentize, and operationalize top sales playbooks, pacing, and judgment, using always-on intelligent sales to absorb lost traffic that traditional labor cannot cover.
+    </div>
+
+    <section class="section" id="en-sec1">
+      <div class="section-head"><div class="num">1</div><h2>Business Context | Why AI BD?</h2></div>
+      <p>Facing more than 340K long-tail merchants in Brazil, manual coverage has a natural cost ceiling and bandwidth bottleneck. Nina's opportunity is to turn high-quality SIS sales actions into repeatable, traceable, and continuously optimizable AI sales capability.</p>
+      <div class="card-grid">
+        <div class="card"><div class="card-title">340K+ long-tail merchants</div><p>The long-tail supply base is large enough that manual BD and traditional telesales cannot cover it in real time through linear hiring.</p></div>
+        <div class="card"><div class="card-title">SIS coverage bottleneck</div><p>SME onboarding leakage remains high, while traditional outreach struggles to intervene when merchants hesitate, get stuck, or go silent.</p></div>
+        <div class="card"><div class="card-title">Sales strategy intelligence</div><p>Top sales conversion scripts, follow-up rhythm, objection handling, and action strategy are converted into 24/7 intelligent sales capability.</p></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dimension</th><th>Legacy issue</th><th>Nina evolution</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Reach</strong></td><td>Relies on manual calls or manual follow-up, missing real-time merchant intent windows.</td><td>A dedicated WhatsApp account provides online handling, proactive recovery, and continuous progress.</td></tr>
+            <tr><td><strong>Conversion</strong></td><td>Sales scripts vary across people, making strong sales experience hard to replicate consistently.</td><td>High-conversion SOPs are embedded into agent flows so sales capability can scale.</td></tr>
+            <tr><td><strong>Closure</strong></td><td>Onboarding, RTBO, and FO are split across WhatsApp communication and CRM back-office entry, while manual progress has a capacity ceiling.</td><td>Benchmark the SIS Hunter role and cover the full 0-to-1 loop from registration to first-order launch.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="en-sec2">
+      <div class="section-head"><div class="num">2</div><h2>Competitive Landscape & Core Advantages | Benchmark & Advantages</h2></div>
+      <p>Based on benchmark research across Meituan, Ele.me, iFood, DoorDash, Salesforce, and Douyin merchant assistants, the product should absorb O2O data connectivity, high-frequency IM reach, product AIGC, general agent orchestration, and intelligent traffic-promotion capabilities.</p>
+      <div class="benchmark-layout">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Benchmark</th><th>Product highlight</th><th>Product form</th></tr></thead>
+            <tbody>
+              <tr><td>Domestic food-delivery peers</td><td>Meituan / Ele.me</td><td>Unified persona and O2O data connected to the model layer</td><td>A full-chain AI business assistant for massive small and mid-sized restaurants, reducing the threshold for professional digital operations.</td></tr>
+              <tr><td>Overseas food-delivery peer</td><td>iFood</td><td>Connects to the high-frequency WhatsApp channel</td><td>A WhatsApp-based virtual business advisor that improves long-tail merchant tool activity and drives business conversion.</td></tr>
+              <tr><td>Food-delivery platform</td><td>DoorDash</td><td>Product AIGC</td><td>Enhances online menus and simplifies merchant operations, improving menu-management efficiency and quality.</td></tr>
+              <tr><td>General CRM benchmark</td><td>Salesforce</td><td>General agent-building workflow</td><td>Uses Data Cloud and Agentforce to drive AI workflows across systems and automate complex task flows.</td></tr>
+              <tr><td>O2O and local services</td><td>Douyin merchant assistant</td><td>AI traffic promotion and product AIGC</td><td>Embedded into store growth workflows with AI creative tools and private-message customer-service assistants.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="benchmark-rail" aria-label="Benchmark image rail">
+          <figure><img src="assets/word/media/image3.png" alt="O2O benchmark screenshot" onclick="openLightbox(this)"><figcaption>Domestic O2O merchant operating assistant reference</figcaption></figure>
+          <figure><img src="assets/kangaroo-manager.png" alt="Kangaroo manager business comparison analysis" onclick="openLightbox(this)"><figcaption>Competitor comparison and operating recommendations</figcaption></figure>
+          <figure><img src="assets/eleme-store-assistant.png" alt="Ele.me store assistant welcome page" onclick="openLightbox(this)"><figcaption>Unified store-assistant entry</figcaption></figure>
+          <figure><img src="assets/eleme-weekly-report.png" alt="Ele.me store assistant operating weekly report" onclick="openLightbox(this)"><figcaption>AI operating report and task options</figcaption></figure>
+          <figure><img src="assets/word/media/image16.png" alt="iFood Diana" onclick="openLightbox(this)"><figcaption>iFood Diana: WhatsApp onboarding guidance</figcaption></figure>
+          <figure><img src="assets/word/media/image5.png" alt="DoorDash AI tools" onclick="openLightbox(this)"><figcaption>DoorDash: AI product and menu tools</figcaption></figure>
+          <figure><img src="assets/word/media/image14.png" alt="Salesforce Agentforce" onclick="openLightbox(this)"><figcaption>Salesforce Agentforce: general agent capability reference</figcaption></figure>
+        </div>
+      </div>
+      <h3>Five Core Advantages</h3>
+      <div class="pillar-grid advantage-grid">
+        <div class="pillar"><b>1</b><h4>Data foundation: model access to O2O data</h4><p>Go beyond surface interaction and reach transaction logic, making the model more business-aware over time.</p></div>
+        <div class="pillar"><b>2</b><h4>Seamless omnichannel reach</h4><p>Support WhatsApp, merchant app, SOB website, voice calls, and other interaction touchpoints.</p></div>
+        <div class="pillar"><b>3</b><h4>Unified mindshare: personalized 1:1 sales</h4><p>Build a dedicated persona and sales memory to deliver VIP-level companion service.</p></div>
+        <div class="pillar"><b>4</b><h4>Scenario closure: lifecycle agent matrix</h4><p>Cover the full path from onboarding to business operation with guided support and delegated actions.</p></div>
+        <div class="pillar"><b>5</b><h4>Derived enablement: AIGC asset efficiency</h4><p>Generate high-quality dish images and marketing copy to fill merchant content gaps.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="en-sec3">
+      <div class="section-head"><div class="num">3</div><h2>Product Form: AI Sales | The Persona</h2></div>
+      <div class="note"><strong>Persona definition:</strong> Nina is 99 Food's AI BD for merchants. It is not merely a Q&A assistant; it proactively recovers merchants, explains rules, drives material completion, supports onboarding, and enables ongoing merchant operations.</div>
+      <figure class="wide-figure"><img src="https://sc01.alicdn.com/kf/Scb6cfbe773b244ba898d5ba0d69337f55.png" alt="Nina AI BD persona" onclick="openLightbox(this)"><figcaption>Nina: 99 Food's AI BD persona for merchants</figcaption></figure>
+      <div class="card-grid">
+        <div class="card"><div class="card-title">Multimodal</div><p>Understands Portuguese voice, reads merchant licenses, and uses natural language plus image materials to drive registration, contracting, and RTBO tasks.</p></div>
+        <div class="card"><div class="card-title">Omnichannel</div><p>Runs primarily through a dedicated WhatsApp account while also supporting merchant app, SOB website, voice calls, and other touchpoints.</p></div>
+        <div class="card"><div class="card-title">Sales-driven progress</div><p>Identifies blockers, handles objections, completes materials, and drives first-order launch around the Hunter task chain.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="en-sec4">
+      <div class="section-head"><div class="num">4</div><h2>Phase 1 Launch Review</h2></div>
+      <p>The May 15 battle review has validated that when Nina shifts from passive answers to proactive sales progress, onboarding conversion, time spent, and leakage recovery all improve significantly.</p>
+      <div class="hero-grid">
+        <div class="metric impact-up"><div class="metric-value">+22.98pp</div><div class="metric-label">Increase in WhatsApp-guided registration conversion</div></div>
+        <div class="metric impact-rate"><div class="metric-value">78.46%</div><div class="metric-label">WhatsApp-guided registration conversion rate</div></div>
+        <div class="metric impact-down"><div class="metric-value">-69.53%</div><div class="metric-label">Reduction in average merchant self-onboarding time</div></div>
+        <div class="metric impact-total"><div class="metric-value">2202</div><div class="metric-label">Cumulative recovered leaked merchants</div></div>
+      </div>
+      <div class="entry-panel">
+        <div class="entry-copy">
+          <h3>Nina access entry - WhatsApp</h3>
+          <p>Nina handles merchant onboarding and inquiries through the official 99Food Restaurantes Parceiros WhatsApp account. The access number is <strong>+55 16 3523-0777</strong>.</p>
+          <p>Merchants can search for the official account in WhatsApp or enter the conversation directly through future campaign links to register a restaurant, ask partnership questions, and receive 24-hour automated service.</p>
+          <div class="entry-detail-grid">
+            <div class="entry-detail"><b>Entry point</b><span>Search the official account in WhatsApp or enter through campaign links.</span></div>
+            <div class="entry-detail"><b>Handled actions</b><span>Restaurant registration, material completion, and partnership-rule inquiries.</span></div>
+            <div class="entry-detail"><b>Service model</b><span>Always-on service that continuously drives the onboarding flow.</span></div>
+          </div>
+        </div>
+        <figure class="phone-case entry-phone">
+          <div class="phone-frame"><div class="phone-screen"><img src="assets/whatsapp-ai-bd-entry.jpg" alt="Official 99Food WhatsApp account entry screenshot" onclick="openLightbox(this)"></div></div>
+          <figcaption>Official 99Food Restaurantes Parceiros account entry</figcaption>
+        </figure>
+      </div>
+      <h3>Live Conversation Demos | Case Study</h3>
+      <div class="figure-grid case-grid">
+        <figure class="phone-case"><div class="case-shot"><img src="https://sc01.alicdn.com/kf/S3a1ddd08613b4815a5b48ab09bbb93cbp.jpg" alt="Proactive recovery conversation case" onclick="openLightbox(this)"></div><figcaption>Case 1: Proactive recovery. Nina re-engages silent merchants whose materials remain incomplete.</figcaption></figure>
+        <figure class="phone-case"><div class="case-shot"><img src="https://sc01.alicdn.com/kf/S88bb0d3bf70f4de8817aec5c6db038a7K.jpg" alt="Onboarding guidance conversation case" onclick="openLightbox(this)"></div><figcaption>Case 2: Onboarding guidance. Real-time interaction helps merchants update store name and address.</figcaption></figure>
+        <figure class="phone-case"><div class="case-shot"><img src="https://sc01.alicdn.com/kf/S811122446b454583a98da3e9b9a5b8379.jpg" alt="Business Q&A case" onclick="openLightbox(this)"></div><figcaption>Case 3: Business Q&A. Professional answers for cancellation rules, marketing tools, and similar questions.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section" id="en-sec5">
+      <div class="section-head"><div class="num">5</div><h2>Target Agent Matrix Architecture | Target Agent Matrix</h2></div>
+      <p>This section uses the AI BD house diagram to explain the target agent matrix: the top layer defines the North Star metric, the middle layer carries multichannel entry points and the agent matrix, and the foundation is supported by strategy configuration, tool calls, models, and merchant master data.</p>
+      <figure class="wide-figure architecture-figure"><img src="assets/word/media/image6.png" alt="AI BD house architecture diagram" onclick="openLightbox(this)"><figcaption>AI BD house diagram: end-to-end build across presentation, application orchestration, strategy configuration, data, and foundation layers</figcaption></figure>
+    </section>
+
+    <section class="section" id="en-sec6">
+      <div class="section-head"><div class="num">6</div><h2>Challenges: Infrastructure Depth | Hardcore Infrastructure</h2></div>
+      <div class="warn"><strong>Core judgment:</strong> Nina's phase-1 impact proves that the AI sales direction is viable. The bottleneck for scaled replication is not a single prompt, but industrialized agent infrastructure: with 30K-40K real daily conversations, a Golden Set starting at 1,000 and expanding to 2,000+, and 10+ sub-agents iterating in parallel, knowledge, evaluation, prompts, tools, release, monitoring, permissions, and attribution must all move from manual coordination to platform capability.</div>
+      <div class="priority-map">
+        <div class="priority-column">
+          <h3>P0: protect the quality baseline first</h3>
+          <p>Without reproducible, scoreable, and regression-ready quality baselines, no prompt, KB, or tool change can be judged as truly better.</p>
+          <div class="priority-chips"><span>Evaluation platform</span><span>Prompt management</span><span>Knowledge operations</span><span>Trace diagnosis</span></div>
+        </div>
+        <div class="priority-column">
+          <h3>P1: support 1-to-10 replication</h3>
+          <p>As Hunter expands into Farmer, multi-agent, cross-channel, and multi-tool complexity will grow together and require a lightweight Harness.</p>
+          <div class="priority-chips"><span>Agent production pipeline</span><span>Tool center</span><span>Data dashboard</span><span>SLA monitoring</span></div>
+        </div>
+        <div class="priority-column">
+          <h3>P2: enter platform governance</h3>
+          <p>As scale continues, gray release, rollback, permissions, audit, and high-risk action governance determine whether agents can safely enter production systems.</p>
+          <div class="priority-chips"><span>Gray release</span><span>One-click rollback</span><span>RBAC audit</span><span>High-risk fallback</span></div>
+        </div>
+      </div>
+      <div class="layer-stack">
+        <div class="layer p0">
+          <div class="layer-name"><span class="layer-title">Evaluation industrialization</span><span class="priority-badge p0">P0</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>Scale pressure</strong><p>The current 3-agent setup is still at a hundred-case level. After full launch it must handle thousand-level cases, and 10 sub-agents will push evaluation management toward ten-thousand-level scale.</p></div>
+            <div class="layer-tile problem"><strong>Core gap</strong><p>Case reproduction, GT labeling, Trace search, AI scoring, Badcase workflow, and regression tests have not yet formed a complete platform loop.</p></div>
+            <div class="layer-tile solution"><strong>Quality gate</strong><p>Build a Golden Set starting at 1,000 and targeting 2,000+. Any Prompt, KB, or MCP change should trigger regression, and releases should be blocked if Pass Rate misses the bar.</p></div>
+            <div class="layer-tile solution"><strong>Operations loop</strong><p>Move Badcases from chat groups and spreadsheets into a six-state workflow with P0 SLA ≤ 24h, overdue alerts, and PM/ops self-service labeling and calibration.</p></div>
+          </div>
+        </div>
+        <div class="layer p0">
+          <div class="layer-name"><span class="layer-title">Prompt management and knowledge governance</span><span class="priority-badge p0">P0</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>Prompt black box</strong><p>Agent prompts are scattered across code and docs. Product teams cannot see online versions, diffs, historical effects, or rollback paths.</p></div>
+            <div class="layer-tile problem"><strong>KB operations gap</strong><p>Knowledge still depends on offline CSVs and manual SOPs, making full replacement easy and RAG hits, indexing status, and retrieval effects hard to explain.</p></div>
+            <div class="layer-tile solution"><strong>Experiment linkage</strong><p>Prompt versions, KB versions, and evaluation datasets need combined replay with A/B comparison, version diff, Production protection, and Admin approval.</p></div>
+            <div class="layer-tile solution"><strong>Self-improvement</strong><p>Automatically extract Q&A from real conversations, score it, send it through human review, and insert it into the KB to form a continuous knowledge-gap loop.</p></div>
+          </div>
+        </div>
+        <div class="layer p1">
+          <div class="layer-name"><span class="layer-title">Agent Harness and tool center</span><span class="priority-badge p1">P1</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>Onboarding sprawl</strong><p>A few agents can still be aligned manually. Once onboarding, RTBO, ads, business analysis, and new-store growth expand, registration, routing, and resource binding can quickly lose control.</p></div>
+            <div class="layer-tile problem"><strong>Low tool reuse</strong><p>CRM query/update, WhatsApp sending, pre-review, reminders, translation, and summarization still rely heavily on engineers' business understanding, with scattered schemas and limited reuse.</p></div>
+            <div class="layer-tile solution"><strong>Standard admission</strong><p>Build an Agent registry, resource binding, Golden Set ≥85%, mock tests, compliance checks, and launch checklists to avoid judgment-only releases.</p></div>
+            <div class="layer-tile solution"><strong>Routing orchestration</strong><p>Master Router, intent mapping, Planner, Coordinator, and Summarizer capabilities should become configurable and observable to support 10+ agents in parallel.</p></div>
+          </div>
+        </div>
+        <div class="layer p1">
+          <div class="layer-name"><span class="layer-title">Observability, SLA, and cost control</span><span class="priority-badge p1">P1</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>Diagnosis cost</strong><p>Tools such as Langfuse are available to engineers, but PM, QA, and ops need business-facing views for prompts, RAG, tool calls, latency, and agent collaboration details.</p></div>
+            <div class="layer-tile problem"><strong>Stability risk</strong><p>When multiple models, tools, and conversation turns stack up, P95 latency, failure rate, and token cost can rise quickly and directly hurt merchant conversion experience.</p></div>
+            <div class="layer-tile solution"><strong>Automatic inspection</strong><p>Build functional and experience inspection based on historical conversations and Badcase SOPs, automatically locating issues and suggesting fixes.</p></div>
+            <div class="layer-tile solution"><strong>SLA dashboard</strong><p>Track latency, success rate, Badcase rate, cost per session, human-handoff rate, and tool failure rate, with timeout downgrade, cache reuse, and circuit breaking.</p></div>
+          </div>
+        </div>
+        <div class="layer p1">
+          <div class="layer-name"><span class="layer-title">Data dashboard and business attribution</span><span class="priority-badge p1">P1</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>Scattered metrics</strong><p>Current dashboards focus on onboarding. Other agents' quality, conversion, satisfaction, and usage still rely on offline statistics or engineer exports.</p></div>
+            <div class="layer-tile problem"><strong>Attribution breaks</strong><p>Conversation logs, merchant IDs, CRM stages, RTBO progress, FO results, and later order performance are not fully connected, making it hard to prove strategy-driven growth.</p></div>
+            <div class="layer-tile solution"><strong>Layered dashboards</strong><p>Build a P0 global dashboard, P1 detail dashboard, and PMO KPI dashboard covering Pass Rate, Badcase rate, routing accuracy, and intent recognition accuracy.</p></div>
+            <div class="layer-tile solution"><strong>Closed-loop asset</strong><p>Turn Query → Action → Outcome into a data asset for strategy replay, lead scoring, recovery-script optimization, and future agent tuning.</p></div>
+          </div>
+        </div>
+        <div class="layer p2">
+          <div class="layer-name"><span class="layer-title">Release governance, permissions, and high-risk fallback</span><span class="priority-badge p2">P2</span></div>
+          <div class="layer-detail">
+            <div class="layer-tile problem"><strong>Release risk</strong><p>Release is still largely manual and serial, without unified gates, gray rollout, rollback, or observation. Full launch would create a large blast radius.</p></div>
+            <div class="layer-tile problem"><strong>Environment and permissions</strong><p>Staging/Prod isolation, SSO, RBAC, and operation audit need to cover prompt edits, KB edits, agent configuration, and release actions.</p></div>
+            <div class="layer-tile solution"><strong>Gray rollout and rollback</strong><p>Standardize registration → Staging acceptance → evaluation ≥85% → approval → launch, with 1%→10%→50%→100% rollout and 5-minute rollback.</p></div>
+            <div class="layer-tile solution"><strong>Risk actions</strong><p>High-risk actions such as ad budgets, campaigns, contracts, finance, and review should require permission confirmation, human-handoff thresholds, and omnichannel fallback.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="en-sec7">
+      <div class="section-head"><div class="num">7</div><h2>Implementation Plan & Rhythm | Roadmap</h2></div>
+      <div class="timeline two">
+        <div class="time-card"><h4>2026 H1 - Strengthen the foundation</h4><p>Fully launch the Hunter role, stabilize infrastructure 1.0, and validate recovery and conversion value.</p><ul><li>Close the key onboarding, contracting, RTBO, and FO action loop.</li><li>Move online RAG, AI Judge, Prompt UI, and related infrastructure into stable operation.</li><li>Build a sustainable data-review loop around leakage recovery.</li></ul></div>
+        <div class="time-card"><h4>2026 H2 - Evolve the role</h4><p>Deepen the Farmer role and enable low-engineering-cost incubation of sub-agents.</p><ul><li>Extend from sales conversion to business diagnosis, marketing recommendations, and delegated operations.</li><li>Build reusable Agent Harness capability to reduce the cost of new scenarios.</li><li>Help Nina evolve from AI sales into a merchant operating partner.</li></ul></div>
+      </div>
+      <p class="quote">Evolution path: first prove the business value of AI sales through the Hunter loop, then use industrialized infrastructure to support scaled Farmer expansion.</p>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" alt="">
+  </div>
+
+  <script>
+    const sides = {
+      zh: document.getElementById('side'),
+      en: document.getElementById('sideEn')
+    };
+    const mainViews = {
+      zh: document.querySelector('main[data-lang="zh"]'),
+      en: document.querySelector('main[data-lang="en"]')
+    };
+    const overlay = document.getElementById('overlay');
+    const menuBtn = document.getElementById('menuBtn');
+    const sideCollapseButtons = {
+      zh: document.getElementById('sideCollapseBtn'),
+      en: document.getElementById('sideCollapseBtnEn')
+    };
+    const languageToggle = document.getElementById('languageToggle');
+    const topTitle = document.getElementById('topTitle');
+    const mobileNavQuery = window.matchMedia('(max-width: 880px)');
+    const labels = {
+      zh: {
+        title: 'BR Food AI BD（小九）效果总结与演进报告',
+        menuOpen: '打开目录',
+        menuExpand: '展开目录',
+        menuCollapse: '收起目录',
+        collapse: '收起',
+        close: '关闭',
+        toggleText: 'EN',
+        toggleAria: 'Switch to English',
+        home: '#hero'
+      },
+      en: {
+        title: 'BR Food AI BD (Nina) Impact Summary & Evolution Report',
+        menuOpen: 'Open navigation',
+        menuExpand: 'Expand navigation',
+        menuCollapse: 'Collapse navigation',
+        collapse: 'Collapse',
+        close: 'Close',
+        toggleText: '中文',
+        toggleAria: '切换到中文',
+        home: '#en-hero'
+      }
+    };
+    let currentLang = document.documentElement.lang === 'en' ? 'en' : 'zh';
+    let revealObserver;
+    function currentSide() {
+      return sides[currentLang];
+    }
+    function currentMain() {
+      return mainViews[currentLang];
+    }
+    function closeMobileNav() {
+      Object.values(sides).forEach(side => side?.classList.remove('open'));
+      overlay.classList.remove('show');
+    }
+    function syncMenuState() {
+      const collapsed = document.body.classList.contains('sidebar-collapsed');
+      const side = currentSide();
+      const text = labels[currentLang];
+      menuBtn.setAttribute('aria-expanded', mobileNavQuery.matches ? String(side?.classList.contains('open')) : String(!collapsed));
+      menuBtn.setAttribute('aria-label', mobileNavQuery.matches ? text.menuOpen : (collapsed ? text.menuExpand : text.menuCollapse));
+      Object.entries(sideCollapseButtons).forEach(([lang, btn]) => {
+        if (btn) btn.textContent = mobileNavQuery.matches ? labels[lang].close : labels[lang].collapse;
+      });
+      languageToggle.dataset.active = currentLang;
+      languageToggle.setAttribute('aria-label', text.toggleAria);
+      languageToggle.setAttribute('aria-pressed', String(currentLang === 'en'));
+      topTitle.textContent = text.title;
+    }
+    function toggleDesktopSidebar() {
+      closeMobileNav();
+      document.body.classList.toggle('sidebar-collapsed');
+      syncMenuState();
+    }
+    menuBtn.addEventListener('click', () => {
+      if (mobileNavQuery.matches) {
+        const side = currentSide();
+        side.classList.toggle('open');
+        overlay.classList.toggle('show');
+      } else {
+        toggleDesktopSidebar();
+      }
+      syncMenuState();
+    });
+    Object.values(sideCollapseButtons).forEach(btn => {
+      btn?.addEventListener('click', () => {
+        if (mobileNavQuery.matches) {
+          closeMobileNav();
+          syncMenuState();
+        } else {
+          toggleDesktopSidebar();
+        }
+      });
+    });
+    overlay.addEventListener('click', () => {
+      closeMobileNav();
+      syncMenuState();
+    });
+
+    document.querySelectorAll('.side a').forEach(a => {
+      a.addEventListener('click', () => {
+        closeMobileNav();
+        syncMenuState();
+        requestAnimationFrame(updateProgress);
+      });
+    });
+    mobileNavQuery.addEventListener('change', () => {
+      closeMobileNav();
+      syncMenuState();
+    });
+
+    function setupReveal() {
+      if (revealObserver) revealObserver.disconnect();
+      const root = currentMain();
+      const revealTargets = root.querySelectorAll(
+        '.doc-guide, .hero, .note, .warn, .quote, .section-head, .card, .pillar, .agent-card, .time-card, .layer, .table-wrap, figure'
+      );
+      revealTargets.forEach((el, index) => {
+        el.classList.add('reveal');
+        el.classList.remove('is-visible');
+        el.style.transitionDelay = Math.min(index % 8, 5) * 45 + 'ms';
+      });
+      revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      revealTargets.forEach(el => revealObserver.observe(el));
+    }
+
+    const interactiveTargets = document.querySelectorAll(
+      '.card, .pillar, .agent-card, .time-card, .entry-panel, .entry-detail, .priority-column, .layer, .layer-tile'
+    );
+    interactiveTargets.forEach(el => {
+      el.addEventListener('pointermove', event => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--mx', event.clientX - rect.left + 'px');
+        el.style.setProperty('--my', event.clientY - rect.top + 'px');
+      });
+      el.addEventListener('pointerenter', () => {
+        el.classList.remove('interactive-pop');
+        void el.offsetWidth;
+        el.classList.add('interactive-pop');
+      });
+      el.addEventListener('animationend', () => {
+        el.classList.remove('interactive-pop');
+      });
+    });
+
+    function activeLinks() {
+      return [...currentSide().querySelectorAll('a')];
+    }
+    function activeSections() {
+      return activeLinks().map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    }
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const pct = max > 0 ? Math.round((scrollY / max) * 100) : 0;
+      document.getElementById('pct').textContent = pct + '%';
+      document.getElementById('progressFill').style.width = pct + '%';
+      const sections = activeSections();
+      const links = activeLinks();
+      let current = sections[0]?.id;
+      sections.forEach(sec => {
+        if (sec.getBoundingClientRect().top <= 110) current = sec.id;
+      });
+      Object.values(sides).forEach(side => side?.querySelectorAll('a').forEach(a => a.classList.remove('active')));
+      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+    }
+    addEventListener('scroll', updateProgress, { passive: true });
+
+    function setLanguage(nextLang, shouldScroll = true) {
+      currentLang = nextLang;
+      document.documentElement.lang = nextLang === 'zh' ? 'zh-CN' : 'en';
+      Object.entries(sides).forEach(([lang, side]) => {
+        if (side) side.hidden = lang !== nextLang;
+      });
+      Object.entries(mainViews).forEach(([lang, main]) => {
+        if (main) main.hidden = lang !== nextLang;
+      });
+      closeMobileNav();
+      syncMenuState();
+      setupReveal();
+      if (shouldScroll) {
+        history.replaceState(null, '', labels[nextLang].home);
+        document.querySelector(labels[nextLang].home)?.scrollIntoView({ block: 'start' });
+      }
+      requestAnimationFrame(updateProgress);
+    }
+    languageToggle.addEventListener('click', () => {
+      setLanguage(currentLang === 'zh' ? 'en' : 'zh');
+    });
+    syncMenuState();
+    setupReveal();
+    updateProgress();
+
+    document.querySelectorAll('[data-tabs]').forEach(group => {
+      group.addEventListener('click', event => {
+        const btn = event.target.closest('.tab-btn');
+        if (!btn) return;
+        group.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const ids = [...group.querySelectorAll('.tab-btn')].map(b => b.dataset.target);
+        ids.forEach(id => document.getElementById(id)?.classList.remove('active'));
+        document.getElementById(btn.dataset.target)?.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.journey-list').forEach(journeyList => {
+      function activateJourney(btn) {
+        const root = btn.closest('.journey') || document;
+        root.querySelectorAll('.journey-btn').forEach(b => b.classList.remove('active'));
+        root.querySelectorAll('.journey-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.journey)?.classList.add('active');
+      }
+      journeyList.addEventListener('pointerover', event => {
+        const btn = event.target.closest('.journey-btn');
+        if (!btn || !journeyList.contains(btn) || btn.classList.contains('active')) return;
+        activateJourney(btn);
+      });
+      journeyList.addEventListener('focusin', event => {
+        const btn = event.target.closest('.journey-btn');
+        if (!btn) return;
+        activateJourney(btn);
+      });
+      journeyList.addEventListener('click', event => {
+        const btn = event.target.closest('.journey-btn');
+        if (!btn) return;
+        activateJourney(btn);
+      });
+    });
+
+    document.querySelectorAll('[id^="agentFilters"]').forEach(agentFilters => {
+      agentFilters.addEventListener('click', event => {
+        const btn = event.target.closest('.filter-btn');
+        if (!btn) return;
+        const filter = btn.dataset.filter;
+        const root = btn.closest('.section') || document;
+        root.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        root.querySelectorAll('.agent-card').forEach(card => {
+          card.hidden = filter !== 'all' && card.dataset.cat !== filter;
+        });
+      });
+    });
+
+    const carouselCaptions = {
+      zh: [
+        '国内 O2O 商家经营助手参考',
+        '国内 O2O 商家经营助手参考：竞对 PK 与经营建议',
+        '国内 O2O 商家经营助手参考：店铺助手统一入口',
+        '国内 O2O 商家经营助手参考：AI 经营周报与任务选项'
+      ],
+      en: [
+        'Domestic O2O merchant operating assistant reference',
+        'Domestic O2O reference: competitor comparison and operating recommendations',
+        'Domestic O2O reference: unified store-assistant entry',
+        'Domestic O2O reference: AI operating report and task options'
+      ]
+    };
+    document.querySelectorAll('[data-carousel]').forEach(carousel => {
+      const slides = [...carousel.querySelectorAll('.carousel-slide')];
+      const dots = [...carousel.querySelectorAll('.carousel-dot')];
+      const caption = carousel.querySelector('[data-carousel-caption]');
+      let current = 0;
+
+      function showSlide(next) {
+        current = (next + slides.length) % slides.length;
+        slides.forEach((slide, index) => slide.classList.toggle('active', index === current));
+        dots.forEach((dot, index) => dot.classList.toggle('active', index === current));
+        const lang = carousel.closest('[data-lang]')?.dataset.lang || currentLang;
+        if (caption) caption.textContent = carouselCaptions[lang]?.[current] || '';
+      }
+
+      carousel.querySelector('[data-carousel-prev]')?.addEventListener('click', () => showSlide(current - 1));
+      carousel.querySelector('[data-carousel-next]')?.addEventListener('click', () => showSlide(current + 1));
+      dots.forEach(dot => dot.addEventListener('click', () => showSlide(Number(dot.dataset.carouselDot))));
+      showSlide(0);
+    });
+
+    function openLightbox(img) {
+      const box = document.getElementById('lightbox');
+      const target = document.getElementById('lightboxImg');
+      target.src = img.src;
+      target.alt = img.alt;
+      box.classList.add('show');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('show');
+    }
+    addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="720" viewBox="0 0 420 720">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#eaf4ff"/>
+      <stop offset="1" stop-color="#f7fbff"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="720" rx="34" fill="url(#bg)"/>
+  <text x="38" y="48" font-family="Inter,Arial" font-size="17" fill="#1e293b">‹</text>
+  <circle cx="210" cy="138" r="78" fill="#60a5fa" opacity=".28"/>
+  <circle cx="210" cy="138" r="62" fill="#dbeafe"/>
+  <circle cx="210" cy="112" r="24" fill="#f3c7a7"/>
+  <path d="M158 194c12-34 88-34 104 0v28H158z" fill="#eff6ff"/>
+  <path d="M184 92c14-18 52-16 62 4v18h-62z" fill="#2563eb" opacity=".75"/>
+  <text x="94" y="274" font-family="Inter,Arial" font-size="21" font-weight="700" fill="#3b82f6">老板好，我是你的店铺助手_</text>
+  <rect x="46" y="326" width="328" height="206" rx="18" fill="#fff" stroke="#e5eef8"/>
+  <text x="72" y="366" font-family="Inter,Arial" font-size="18" font-weight="700" fill="#111827">猜你想问</text>
+  <g font-family="Inter,Arial" font-size="17" fill="#64748b">
+    <text x="72" y="408">如何调整商品价格</text>
+    <text x="72" y="442">商品如何下架</text>
+    <text x="72" y="476">帮我分析下最近的差评</text>
+    <text x="72" y="510">差评如何申诉</text>
+    <text x="72" y="544">如何开启歇业保护</text>
+    <text x="72" y="578">查看上周经营周报</text>
+  </g>
+  <rect x="66" y="640" width="286" height="40" rx="20" fill="#fff" stroke="#dbeafe"/>
+  <text x="116" y="666" font-family="Inter,Arial" font-size="16" fill="#94a3b8">任何吩咐，这里输入</text>
+</svg>
